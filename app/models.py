@@ -8,14 +8,17 @@ from werkzeug.security import generate_password_hash, check_password_hash
 class Task(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(100), nullable=False)
+    content = db.Column(db.Text, nullable=True)
+    tags = db.Column(db.String(200), nullable=True)
     status = db.Column(db.String(20), nullable=False, default='Pending')
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(100), unique=True, nullable=False)
+    email = db.Column(db.String(100), unique=True, nullable=False)
     password_hash = db.Column(db.String(120), nullable=False)
-    tasks = db.relationship('Task', backref='user', lazy=True)
+    tasks = db.relationship('Task', backref='user', lazy=True, order_by='desc(Task.id)')
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)

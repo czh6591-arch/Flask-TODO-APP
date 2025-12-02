@@ -22,9 +22,11 @@ def add_task():
         return redirect(url_for('auth.login'))
     
     title = request.form.get('title')
+    content = request.form.get('content')
+    tags = request.form.get('tags')
     if title:
         user = User.query.filter_by(username=session['user']).first()
-        new_task = Task(title=title, status='Pending', user_id=user.id)
+        new_task = Task(title=title, content=content, tags=tags, status='Pending', user_id=user.id)
         db.session.add(new_task)
         db.session.commit()
         flash('Task added successfully!', 'success')
@@ -72,3 +74,26 @@ def delete_task(task_id):
     else:
         flash('Task not found or not authorized.', 'error')
     return redirect(url_for('tasks.view_tasks'))
+
+@tasks_bp.route('/search', methods=['GET', 'POST'])
+def search_tasks():
+    if 'user' not in session:
+        return redirect(url_for('auth.login'))
+    
+    user = User.query.filter_by(username=session['user']).first()
+    query = ''
+    tasks = []
+    
+    if request.method == 'POST':
+        query = request.form.get('query', '').strip()
+        
+        if query:
+            # Perform fuzzy search on title, content, and tags
+            tasks = Task.query.filter(
+                Task.user_id == user.id,
+                (Task.title.ilike(f'%{query}%')) | 
+                (Task.content.ilike(f'%{query}%')) | 
+                (Task.tags.ilike(f'%{query}%'))
+            ).order_by(Task.id.desc()).all()
+    
+    return render_template('search.html', tasks=tasks, query=query)
