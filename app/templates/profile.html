@@ -1,9 +1,284 @@
-{% extends 'base.html' %} {% block title %}Profile{% endblock %} {% block
-content %}
+{% extends 'base.html' %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
 <div class="profile-page">
-  <div class="profile-circle-profile">{{ user.username[0]|upper }}</div>
-  <h2>{{ user.username }}</h2>
-  <p>Member since: (add join date if you have a column)</p>
-  <!-- Add more info here -->
+    <!-- 用户信息卡片 -->
+    <div class="profile-card">
+        <div class="profile-avatar">
+            <div class="avatar-circle">
+                <span class="avatar-letter">{{ user.username[0]|upper }}</span>
+            </div>
+        </div>
+        <div class="profile-info">
+            <h2 class="profile-name">{{ user.username }}</h2>
+            <p class="profile-email">
+                {% if user.email %}
+                    {{ user.email }}
+                {% else %}
+                    No email provided
+                {% endif %}
+            </p>
+            <p class="profile-join-date">
+                Member since: {{ user.created_at.strftime('%Y-%m-%d') if user.created_at else 'Unknown' }}
+            </p>
+            <a href="{{ url_for('profile.settings') }}" class="btn btn-settings">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+        </div>
+    </div>
+
+    <!-- 任务统计 -->
+    <div class="stats-section">
+        <h3>Task Statistics</h3>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_tasks }}</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-card completed">
+                <div class="stat-number">{{ completed_tasks }}</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card pending">
+                <div class="stat-number">{{ pending_tasks }}</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 任务列表 -->
+    <div class="tasks-section">
+        <h3>Your Tasks ({{ total_tasks }})</h3>
+        
+        {% if tasks %}
+            <div class="tasks-list">
+                {% for task in tasks %}
+                    <div class="task-item {% if task.status.lower() == 'done' %}completed{% endif %}">
+                        <div class="task-header">
+                            <div class="task-title">
+                                <span class="task-title-text">{{ task.title }}</span>
+                                <span class="task-status badge {{ task.status|lower }}">{{ task.status }}</span>
+                            </div>
+                            <div class="task-meta">
+                                <span class="task-date">{{ task.created_at.strftime('%Y-%m-%d %H:%M') if task.created_at else 'Unknown' }}</span>
+                            </div>
+                        </div>
+                        {% if task.content %}
+                            <div class="task-content">{{ task.content }}</div>
+                        {% endif %}
+                        {% if task.tags %}
+                            <div class="task-tags">
+                                {% for tag in task.tags.split(',') if tag.strip() %}
+                                    <span class="tag">{{ tag.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>No tasks yet. Start adding some!</p>
+            </div>
+        {% endif %}
+    </div>
 </div>
+
+<style>
+.profile-page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.profile-avatar {
+    margin-right: 20px;
+}
+
+.avatar-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-letter {
+    color: white;
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.profile-info {
+    flex: 1;
+}
+
+.profile-name {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+}
+
+.profile-email {
+    color: #666;
+    margin: 0 0 8px 0;
+}
+
+.profile-join-date {
+    color: #999;
+    margin: 0 0 12px 0;
+    font-size: 14px;
+}
+
+.btn-settings {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-settings:hover {
+    background: #5568d3;
+}
+
+.stats-section {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.stat-card {
+    text-align: center;
+    padding: 15px;
+    border-radius: 8px;
+    background: #f8f9fa;
+}
+
+.stat-card.completed {
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+}
+
+.stat-card.pending {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+}
+
+.stat-number {
+    font-size: 28px;
+    font-weight: bold;
+    color: #333;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #666;
+    margin-top: 4px;
+}
+
+.tasks-section {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.tasks-list {
+    margin-top: 15px;
+}
+
+.task-item {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: #fafafa;
+}
+
+.task-item.completed {
+    opacity: 0.7;
+}
+
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.task-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.task-title-text {
+    font-weight: bold;
+    color: #333;
+}
+
+.task-meta {
+    font-size: 12px;
+    color: #999;
+}
+
+.task-content {
+    color: #666;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.task-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tag {
+    background: #e3f2fd;
+    color: #1565c0;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+}
+
+.empty-state i {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+</style>
 {% endblock %}

@@ -22,9 +22,18 @@ def add_task():
         return redirect(url_for('auth.login'))
     
     title = request.form.get('title')
+    content = request.form.get('content', '')
+    tags = request.form.get('tags', '')
+    
     if title:
         user = User.query.filter_by(username=session['user']).first()
-        new_task = Task(title=title, status='Pending', user_id=user.id)
+        new_task = Task(
+            title=title,
+            content=content,
+            tags=tags,
+            status='Pending',
+            user_id=user.id
+        )
         db.session.add(new_task)
         db.session.commit()
         flash('Task added successfully!', 'success')
@@ -72,3 +81,51 @@ def delete_task(task_id):
     else:
         flash('Task not found or not authorized.', 'error')
     return redirect(url_for('tasks.view_tasks'))
+
+@tasks_bp.route('/search', methods=['GET', 'POST'])
+def search_tasks():
+    if 'user' not in session:
+        return redirect(url_for('auth.login'))
+    user = User.query.filter_by(username=session['user']).first()
+    
+    search_query = ''
+    tasks = []
+    
+    if request.method == 'POST':
+        search_query = request.form.get('search', '').strip()
+        
+        # 调试信息
+        print(f"Search query received: '{search_query}'")
+        print(f"Request form data: {request.form}")
+        
+        if search_query:
+            # 构建搜索条件：按标题、内容、标签模糊匹配
+            # 使用更健壮的方式处理可能的空值
+            search_conditions = []
+            
+            # 标题模糊匹配
+            search_conditions.append(Task.title.ilike(f'%{search_query}%'))
+            
+            # 内容模糊匹配（处理可能的空值）
+            search_conditions.append(Task.content.ilike(f'%{search_query}%'))
+            
+            # 标签模糊匹配（处理可能的空值）
+            search_conditions.append(Task.tags.ilike(f'%{search_query}%'))
+            
+            # 合并搜索条件
+            search_conditions = db.or_(*search_conditions)
+            
+            # 获取符合条件的任务，并按创建时间排序
+            tasks = Task.query.filter(
+                Task.user_id == user.id,
+                search_conditions
+            ).order_by(Task.created_at.desc()).all()
+            
+            print(f"Found {len(tasks)} tasks for query: '{search_query}'")
+            
+            if not tasks:
+                flash(f'No tasks found for "{search_query}"', 'info')
+        else:
+            flash('Please enter a search term', 'warning')
+    
+    return render_template('search.html', tasks=tasks, search_query=search_query)
