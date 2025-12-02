@@ -1,0 +1,48 @@
+{% extends 'base.html' %} {% block title %}Search Tasks{% endblock %} {% block
+content %}
+<div class="search-page">
+  <h2>Search Tasks</h2>
+  
+  <div class="search-container">
+    <form method="GET" class="search-form">
+      <input type="text" id="query" name="query" placeholder="Search by title, content, or tags..." value="{{ query }}" required />
+      <button type="submit" class="btn search-btn">Search</button>
+    </form>
+  </div>
+  
+  <div class="search-results">
+    {% if query %} 
+      {% if tasks %} 
+        <h3>Search Results for "{{ query }}"</h3>
+        <div class="task-list">
+          {% for task in tasks %} 
+          <div class="task-item">
+            <div class="task-header">
+              <h4>{{ task.title }}</h4>
+              <span class="task-status {{ task.status|lower }}">{{ task.status }}</span>
+            </div>
+            {% if task.content %} 
+            <p class="task-content">{{ task.content }}</p>
+            {% endif %} 
+            {% if task.tags %} 
+            <div class="task-tags">
+              {% for tag in task.tags.split(',') %} 
+              <span class="tag">{{ tag.strip() }}</span>
+              {% endfor %} 
+            </div>
+            {% endif %} 
+            <p class="task-date">Created: {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+          </div>
+          {% endfor %} 
+        </div>
+      {% else %} 
+        <h3>No results found for "{{ query }}"</h3>
+        <p class="no-results">Try adjusting your search terms or create a new task.</p>
+      {% endif %} 
+    {% else %} 
+      <h3>Search for your tasks</h3>
+      <p class="search-hint">Enter a search term above to find tasks by title, content, or tags.</p>
+    {% endif %} 
+  </div>
+</div>
+{% endblock %}

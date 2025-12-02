@@ -14,6 +14,8 @@
     class="task-form"
   >
     <input type="text" name="title" placeholder="New Task" required />
+    <textarea name="content" placeholder="Task description (optional)"></textarea>
+    <input type="text" name="tags" placeholder="Tags (comma-separated, optional)" />
     <button type="submit" class="btn">Add Task</button>
   </form>
 
@@ -36,7 +38,11 @@
       {% for task in tasks %}
       <tr>
         <td>{{ loop.index }}</td>
-        <td>{{ task.title }}</td>
+        <td>
+          <div class="task-title">{{ task.title }}</div>
+          {% if task.content %}<div class="task-content-small">{{ task.content }}</div>{% endif %}
+          {% if task.tags %}<div class="task-tags-small">{% for tag in task.tags.split(',') %}<span class="tag-small">{{ tag.strip() }}</span>{% endfor %}</div>{% endif %}
+        </td>
         <td>
           <span class="badge {{ task.status|lower }}">{{ task.status }}</span>
         </td>

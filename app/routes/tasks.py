@@ -1,6 +1,7 @@
 from flask import Blueprint, redirect, request, url_for, render_template, session, flash
 from app import db
 from app.models import Task, User
+from sqlalchemy import or_
 
 tasks_bp = Blueprint('tasks', __name__)
 
@@ -22,9 +23,12 @@ def add_task():
         return redirect(url_for('auth.login'))
     
     title = request.form.get('title')
+    content = request.form.get('content')
+    tags = request.form.get('tags')
+    
     if title:
         user = User.query.filter_by(username=session['user']).first()
-        new_task = Task(title=title, status='Pending', user_id=user.id)
+        new_task = Task(title=title, content=content, tags=tags, status='Pending', user_id=user.id)
         db.session.add(new_task)
         db.session.commit()
         flash('Task added successfully!', 'success')
@@ -72,3 +76,29 @@ def delete_task(task_id):
     else:
         flash('Task not found or not authorized.', 'error')
     return redirect(url_for('tasks.view_tasks'))
+
+@tasks_bp.route('/search', methods=['GET', 'POST'])
+def search_tasks():
+    if 'user' not in session:
+        return redirect(url_for('auth.login'))
+    
+    user = User.query.filter_by(username=session['user']).first()
+    if not user:
+        flash('User not found. Please log in again.', 'error')
+        return redirect(url_for('auth.logout'))
+    
+    query = request.args.get('query', '') if request.method == 'GET' else request.form.get('query', '')
+    tasks = []
+    
+    if query:
+        # 按标题、内容和标签进行模糊匹配
+        tasks = Task.query.filter(
+            Task.user_id == user.id,
+            or_(
+                Task.title.ilike(f'%{query}%'),
+                Task.content.ilike(f'%{query}%'),
+                Task.tags.ilike(f'%{query}%')
+            )
+        ).order_by(Task.created_at.desc()).all()
+    
+    return render_template('search.html', tasks=tasks, query=query)
