@@ -15,7 +15,9 @@
         <h1>To-Do App</h1>
         <nav>
           <a href="{{ url_for('tasks.view_tasks') }}">Home</a>
+          <a href="{{ url_for('tasks.search_tasks') }}">Search</a>
           {% if 'user' in session %}
+          <a href="{{ url_for('profile.profile') }}">Profile</a>
           <span class="profile-info">
             <a href="{{ url_for('profile.profile') }}" class="profile-link">
               <span class="profile-circle">{{ session['user'][0]|upper }}</span>

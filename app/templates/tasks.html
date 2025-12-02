@@ -13,7 +13,18 @@
     method="POST"
     class="task-form"
   >
-    <input type="text" name="title" placeholder="New Task" required />
+    <div class="form-group">
+      <label for="title">Task Title</label>
+      <input type="text" name="title" id="title" placeholder="New Task" required />
+    </div>
+    <div class="form-group">
+      <label for="content">Task Content</label>
+      <textarea name="content" id="content" placeholder="Task description (optional)"></textarea>
+    </div>
+    <div class="form-group">
+      <label for="tags">Tags (comma-separated)</label>
+      <input type="text" name="tags" id="tags" placeholder="e.g., work, personal, urgent" />
+    </div>
     <button type="submit" class="btn">Add Task</button>
   </form>
 
