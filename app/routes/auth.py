@@ -33,12 +33,15 @@ def register():
     from app import db
     if request.method == 'POST':
         username = request.form.get('username')
+        email = request.form.get('email')
         password = request.form.get('password')
         # Check if user exists
         if User.query.filter_by(username=username).first():
             flash('Username already taken, choose another.', 'error')
+        elif User.query.filter_by(email=email).first():
+            flash('Email already registered, use another.', 'error')
         else:
-            user = User(username=username)
+            user = User(username=username, email=email)
             user.set_password(password)
             db.session.add(user)
             db.session.commit()

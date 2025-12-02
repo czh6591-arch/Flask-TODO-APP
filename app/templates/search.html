@@ -1,0 +1,170 @@
+{% extends 'base.html' %} {% block title %}Search Tasks{% endblock %} {% block
+content %}
+<div class="search-page">
+  <h2>Search Tasks</h2>
+  
+  <div class="search-form">
+    <form method="POST">
+      <div class="search-input-group">
+        <input 
+          type="text" 
+          id="query" 
+          name="query" 
+          placeholder="Search by title, content, or tags..." 
+          value="{{ query }}"
+          required
+        />
+        <button type="submit" class="btn">Search</button>
+      </div>
+    </form>
+  </div>
+
+  {% if query %}
+  <div class="search-results">
+    <h3>Search Results for "{{ query }}"</h3>
+    
+    {% if tasks %}
+    <div class="task-list">
+      {% for task in tasks %}
+      <div class="task-item {% if task.status == 'Completed' or task.status == 'Done' %}completed{% endif %}">
+        <div class="task-content">
+          <h4>{{ task.title }}</h4>
+          {% if task.content %}
+          <p class="task-description">{{ task.content }}</p>
+          {% endif %}
+          {% if task.tags %}
+          <div class="task-tags">
+            {% for tag in task.tags.split(',') %}
+            <span class="tag">{{ tag.strip() }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+          <span class="task-status">{{ task.status }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-results">
+      <p>No tasks found matching your search query.</p>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<style>
+.search-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.search-page h2 {
+  color: #333;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.search-form {
+  margin-bottom: 30px;
+}
+
+.search-input-group {
+  display: flex;
+  gap: 10px;
+}
+
+.search-input-group input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 5px 0 0 5px;
+  font-size: 16px;
+}
+
+.search-input-group .btn {
+  border-radius: 0 5px 5px 0;
+}
+
+.search-results h3 {
+  color: #333;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.task-item {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  border-left: 4px solid #ffc107;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.task-item.completed {
+  border-left-color: #28a745;
+  opacity: 0.8;
+}
+
+.task-content h4 {
+  margin: 0 0 10px 0;
+  color: #333;
+  font-size: 18px;
+}
+
+.task-description {
+  margin: 10px 0;
+  color: #666;
+  line-height: 1.5;
+}
+
+.task-tags {
+  margin: 10px 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  background: #667eea;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.task-status {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  display: inline-block;
+  margin-top: 10px;
+}
+
+.task-item:not(.completed) .task-status {
+  background: #ffc107;
+  color: #212529;
+}
+
+.task-item.completed .task-status {
+  background: #28a745;
+  color: white;
+}
+
+.no-results {
+  text-align: center;
+  padding: 40px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  color: #666;
+}
+</style>
+{% endblock %}
