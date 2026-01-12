@@ -14,6 +14,11 @@
     class="task-form"
   >
     <input type="text" name="title" placeholder="New Task" required />
+    <select name="priority" class="priority-select">
+      <option value="High">High</option>
+      <option value="Medium" selected>Medium</option>
+      <option value="Low">Low</option>
+    </select>
     <button type="submit" class="btn">Add Task</button>
   </form>
 
@@ -28,7 +33,9 @@
         <th>Task No.</th>
         <th>Task</th>
         <th>Status</th>
+        <th>Priority</th>
         <th>Change</th>
+        <th>Edit Priority</th>
         <th>Delete</th>
       </tr>
     </thead>
@@ -41,12 +48,28 @@
           <span class="badge {{ task.status|lower }}">{{ task.status }}</span>
         </td>
         <td>
+          <span class="badge priority-{{ task.priority|lower }}">{{ task.priority }}</span>
+        </td>
+        <td>
           <form
             action="{{ url_for('tasks.toggle_status', task_id=task.id) }}"
             method="POST"
             style="display: inline"
           >
             <button type="submit" class="btn-small">Next</button>
+          </form>
+        </td>
+        <td>
+          <form
+            action="{{ url_for('tasks.edit_priority', task_id=task.id) }}"
+            method="POST"
+            style="display: inline"
+          >
+            <select name="priority" onchange="this.form.submit()" class="priority-select-small">
+              <option value="High" {% if task.priority == 'High' %}selected{% endif %}>High</option>
+              <option value="Medium" {% if task.priority == 'Medium' %}selected{% endif %}>Medium</option>
+              <option value="Low" {% if task.priority == 'Low' %}selected{% endif %}>Low</option>
+            </select>
           </form>
         </td>
         <td>

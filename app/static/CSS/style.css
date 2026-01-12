@@ -205,6 +205,35 @@ footer p {
     background: linear-gradient(to right, #28a745, #05e93e);
 }
 
+/* Priority badges */
+.badge.priority-high {
+    background: linear-gradient(to right, #dc3545, #ff6b6b);
+}
+
+.badge.priority-medium {
+    background: linear-gradient(to right, #ffc107, #ffd43b);
+}
+
+.badge.priority-low {
+    background: linear-gradient(to right, #28a745, #51cf66);
+}
+
+/* Priority select styles */
+.priority-select {
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.priority-select-small {
+    padding: 6px 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
 .btn-small {
     font-size: 12px;
     padding: 6px 12px;
