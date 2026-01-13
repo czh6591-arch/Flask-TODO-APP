@@ -72,3 +72,33 @@ def delete_task(task_id):
     else:
         flash('Task not found or not authorized.', 'error')
     return redirect(url_for('tasks.view_tasks'))
+
+@tasks_bp.route('/bulk-delete', methods=['POST'])
+def bulk_delete():
+    if 'user' not in session:
+        return redirect(url_for('auth.login'))
+    
+    user = User.query.filter_by(username=session['user']).first()
+    if not user:
+        flash('User not found. Please log in again.', 'error')
+        return redirect(url_for('auth.logout'))
+    
+    task_ids = request.form.getlist('task_ids')
+    
+    if not task_ids:
+        # Delete all tasks if no task_ids are provided
+        Task.query.filter_by(user_id=user.id).delete()
+        db.session.commit()
+        flash('All tasks deleted.', 'info')
+    else:
+        # Delete only selected tasks
+        deleted_count = 0
+        for task_id in task_ids:
+            task = Task.query.filter_by(id=task_id, user_id=user.id).first()
+            if task:
+                db.session.delete(task)
+                deleted_count += 1
+        db.session.commit()
+        flash(f'{deleted_count} tasks deleted.', 'info')
+    
+    return redirect(url_for('tasks.view_tasks'))
