@@ -14,41 +14,38 @@
     class="task-form"
   >
     <input type="text" name="title" placeholder="New Task" required />
-    <select name="priority" class="priority-select">
-      <option value="High">High</option>
-      <option value="Medium" selected>Medium</option>
-      <option value="Low">Low</option>
-    </select>
     <button type="submit" class="btn">Add Task</button>
   </form>
 
   {% if tasks %}
-  <form action="{{ url_for('tasks.clear_tasks') }}" method="POST">
-    <button type="submit" class="btn btn-clear">Clear All Tasks</button>
+  <form
+    action="{{ url_for('tasks.bulk_delete') }}"
+    method="POST"
+    class="task-form"
+  >
+    <button type="submit" class="btn btn-clear" onclick="return confirmDelete()">Delete</button>
   </form>
   <br /><br />
   <table class="task-table">
     <thead>
       <tr>
+        <th>Select</th>
         <th>Task No.</th>
         <th>Task</th>
         <th>Status</th>
-        <th>Priority</th>
         <th>Change</th>
-        <th>Edit Priority</th>
-        <th>Delete</th>
       </tr>
     </thead>
     <tbody>
       {% for task in tasks %}
       <tr>
+        <td>
+          <input type="checkbox" name="task_ids" value="{{ task.id }}" class="task-checkbox">
+        </td>
         <td>{{ loop.index }}</td>
         <td>{{ task.title }}</td>
         <td>
           <span class="badge {{ task.status|lower }}">{{ task.status }}</span>
-        </td>
-        <td>
-          <span class="badge priority-{{ task.priority|lower }}">{{ task.priority }}</span>
         </td>
         <td>
           <form
@@ -59,38 +56,20 @@
             <button type="submit" class="btn-small">Next</button>
           </form>
         </td>
-        <td>
-          <form
-            action="{{ url_for('tasks.edit_priority', task_id=task.id) }}"
-            method="POST"
-            style="display: inline"
-          >
-            <select name="priority" onchange="this.form.submit()" class="priority-select-small">
-              <option value="High" {% if task.priority == 'High' %}selected{% endif %}>High</option>
-              <option value="Medium" {% if task.priority == 'Medium' %}selected{% endif %}>Medium</option>
-              <option value="Low" {% if task.priority == 'Low' %}selected{% endif %}>Low</option>
-            </select>
-          </form>
-        </td>
-        <td>
-          <form
-            action="{{ url_for('tasks.delete_task', task_id=task.id) }}"
-            method="POST"
-            style="display: inline"
-          >
-            <button
-              type="submit"
-              class="btn-del"
-              onclick="return confirm('Delete this task?')"
-            >
-              Delete
-            </button>
-          </form>
-        </td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+
+  <script>
+    function confirmDelete() {
+      const checkboxes = document.querySelectorAll('.task-checkbox:checked');
+      if (checkboxes.length === 0) {
+        return confirm('Are you sure you want to delete all tasks?');
+      }
+      return confirm('Are you sure you want to delete selected tasks?');
+    }
+  </script>
 
   {% else %}
   <p>No tasks available.</p>
