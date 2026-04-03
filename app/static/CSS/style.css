@@ -124,12 +124,28 @@ footer p {
 
 .task-form {
     display: flex;
+    flex-direction: column;
     gap: 10px;
     margin-bottom: 25px;
 }
 
 .task-form input[type="text"] {
-    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.task-form textarea {
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    resize: vertical;
+    min-height: 80px;
+}
+
+.task-form select {
     padding: 12px;
     font-size: 16px;
     border: 1px solid #ccc;
@@ -139,6 +155,8 @@ footer p {
 .task-form .btn {
     padding: 12px 20px;
     font-size: 16px;
+    width: auto;
+    align-self: flex-start;
 }
 
 .task-table {
@@ -203,6 +221,18 @@ footer p {
 
 .badge.done {
     background: linear-gradient(to right, #28a745, #05e93e);
+}
+
+.badge.very-emergency {
+    background: linear-gradient(to right, #dc3545, #ff6b6b);
+}
+
+.badge.emergency {
+    background: linear-gradient(to right, #fd7e14, #ffc107);
+}
+
+.badge.mild {
+    background: linear-gradient(to right, #17a2b8, #6c757d);
 }
 
 .btn-small {
