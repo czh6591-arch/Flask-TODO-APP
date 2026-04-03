@@ -5,10 +5,15 @@
 from app import db
 from werkzeug.security import generate_password_hash, check_password_hash
 
+from datetime import datetime
+
 class Task(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(100), nullable=False)
+    content = db.Column(db.Text, nullable=True)
+    priority = db.Column(db.String(20), nullable=False, default='Mild')
     status = db.Column(db.String(20), nullable=False, default='Pending')
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
 
 class User(db.Model):

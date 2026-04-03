@@ -13,7 +13,15 @@ def view_tasks():
     if not user:
         flash('User not fould. Please log in again.', 'error' )
         return redirect(url_for('auth.logout'))
+    
     tasks = Task.query.filter_by(user_id=user.id).all()
+    
+    # 定义优先级排序顺序
+    priority_order = {'Very Emergency': 0, 'Emergency': 1, 'Mild': 2}
+    
+    # 排序：先按优先级，再按创建时间
+    tasks.sort(key=lambda task: (priority_order.get(task.priority, 2), task.created_at))
+    
     return render_template('tasks.html', tasks=tasks)
 
 @tasks_bp.route('/add', methods=['POST'])
@@ -22,9 +30,12 @@ def add_task():
         return redirect(url_for('auth.login'))
     
     title = request.form.get('title')
+    content = request.form.get('content')
+    priority = request.form.get('priority', 'Mild')
+    
     if title:
         user = User.query.filter_by(username=session['user']).first()
-        new_task = Task(title=title, status='Pending', user_id=user.id)
+        new_task = Task(title=title, content=content, priority=priority, status='Pending', user_id=user.id)
         db.session.add(new_task)
         db.session.commit()
         flash('Task added successfully!', 'success')
