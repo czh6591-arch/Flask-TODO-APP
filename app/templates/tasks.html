@@ -14,6 +14,12 @@
     class="task-form"
   >
     <input type="text" name="title" placeholder="New Task" required />
+    <textarea name="content" placeholder="Task Content" rows="3"></textarea>
+    <select name="priority" required>
+      <option value="Mild">Mild</option>
+      <option value="Emergency">Emergency</option>
+      <option value="Very Emergency">Very Emergency</option>
+    </select>
     <button type="submit" class="btn">Add Task</button>
   </form>
 
@@ -27,6 +33,8 @@
       <tr>
         <th>Task No.</th>
         <th>Task</th>
+        <th>Content</th>
+        <th>Priority</th>
         <th>Status</th>
         <th>Change</th>
         <th>Delete</th>
@@ -37,6 +45,10 @@
       <tr>
         <td>{{ loop.index }}</td>
         <td>{{ task.title }}</td>
+        <td>{{ task.content if task.content else '-' }}</td>
+        <td>
+          <span class="badge {{ task.priority|lower|replace(' ', '-') }}">{{ task.priority }}</span>
+        </td>
         <td>
           <span class="badge {{ task.status|lower }}">{{ task.status }}</span>
         </td>

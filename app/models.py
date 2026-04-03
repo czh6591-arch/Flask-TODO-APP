@@ -8,6 +8,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 class Task(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(100), nullable=False)
+    content = db.Column(db.Text, nullable=True)
+    priority = db.Column(db.String(20), nullable=False, default='Mild')
     status = db.Column(db.String(20), nullable=False, default='Pending')
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
 

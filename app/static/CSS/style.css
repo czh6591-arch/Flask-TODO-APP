@@ -124,16 +124,23 @@ footer p {
 
 .task-form {
     display: flex;
+    flex-direction: column;
     gap: 10px;
     margin-bottom: 25px;
 }
 
-.task-form input[type="text"] {
-    flex: 1;
+.task-form input[type="text"],
+.task-form textarea,
+.task-form select {
     padding: 12px;
     font-size: 16px;
     border: 1px solid #ccc;
     border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.task-form textarea {
+    resize: vertical;
 }
 
 .task-form .btn {
@@ -203,6 +210,18 @@ footer p {
 
 .badge.done {
     background: linear-gradient(to right, #28a745, #05e93e);
+}
+
+.badge.very-emergency {
+    background: linear-gradient(to right, #dc3545, #ff6b6b);
+}
+
+.badge.emergency {
+    background: linear-gradient(to right, #fd7e14, #ffa94d);
+}
+
+.badge.mild {
+    background: linear-gradient(to right, #28a745, #51cf66);
 }
 
 .btn-small {
