@@ -4,6 +4,12 @@ from app.models import Task, User
 
 tasks_bp = Blueprint('tasks', __name__)
 
+priority_order = {
+    'Very Emergency': 3,
+    'Emergency': 2,
+    'Mild': 1
+}
+
 @tasks_bp.route('/')
 def view_tasks():
     if 'user' not in session:
@@ -13,8 +19,15 @@ def view_tasks():
     if not user:
         flash('User not fould. Please log in again.', 'error' )
         return redirect(url_for('auth.logout'))
+    
     tasks = Task.query.filter_by(user_id=user.id).all()
-    return render_template('tasks.html', tasks=tasks)
+    
+    def sort_key(task):
+        priority_rank = priority_order.get(task.priority, 0)
+        return (-priority_rank, task.id)
+    
+    sorted_tasks = sorted(tasks, key=sort_key)
+    return render_template('tasks.html', tasks=sorted_tasks)
 
 @tasks_bp.route('/add', methods=['POST'])
 def add_task():
@@ -22,9 +35,18 @@ def add_task():
         return redirect(url_for('auth.login'))
     
     title = request.form.get('title')
+    content = request.form.get('content')
+    priority = request.form.get('priority', 'Mild')
+    
     if title:
         user = User.query.filter_by(username=session['user']).first()
-        new_task = Task(title=title, status='Pending', user_id=user.id)
+        new_task = Task(
+            title=title, 
+            content=content,
+            priority=priority,
+            status='Pending', 
+            user_id=user.id
+        )
         db.session.add(new_task)
         db.session.commit()
         flash('Task added successfully!', 'success')
