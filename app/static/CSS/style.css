@@ -191,6 +191,8 @@ footer p {
     border-radius: 4px;
     font-weight: bold;
     color: white;
+    white-space: nowrap;
+    display: inline-block;
 }
 
 .badge.pending {
@@ -316,14 +318,14 @@ footer p {
     min-width: 100px;
 }
 
-.badge.emergency-very-emergency {
+.badge.emergency-urgent {
     background: linear-gradient(to right, #dc3545, #ff6b6b);
 }
 
-.badge.emergency-emergency {
+.badge.emergency-high {
     background: linear-gradient(to right, #fd7e14, #ffa94d);
 }
 
-.badge.emergency-mild {
+.badge.emergency-normal {
     background: linear-gradient(to right, #20c997, #63e6be);
 }

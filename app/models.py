@@ -10,7 +10,7 @@ class Task(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(100), nullable=False)
     status = db.Column(db.String(20), nullable=False, default='Pending')
-    emergency = db.Column(db.String(20), nullable=False, default='Mild')
+    emergency = db.Column(db.String(20), nullable=False, default='Normal')
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
 

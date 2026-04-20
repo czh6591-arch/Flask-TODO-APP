@@ -15,9 +15,9 @@
   >
     <input type="text" name="title" placeholder="New Task" required />
     <select name="emergency" class="emergency-select">
-      <option value="Mild">Mild</option>
-      <option value="Emergency">Emergency</option>
-      <option value="Very Emergency">Very Emergency</option>
+      <option value="Normal">Normal</option>
+      <option value="High">High</option>
+      <option value="Urgent">Urgent</option>
     </select>
     <button type="submit" class="btn">Add Task</button>
   </form>
@@ -48,7 +48,7 @@
           <span class="badge {{ task.status|lower }}">{{ task.status }}</span>
         </td>
         <td>
-          <span class="badge emergency-{{ task.emergency|replace(' ', '-')|lower }}">{{ task.emergency }}</span>
+          <span class="badge emergency-{{ task.emergency|lower }}">{{ task.emergency }}</span>
         </td>
         <td>
           <form
@@ -67,9 +67,9 @@
             class="emergency-form"
           >
             <select name="emergency" class="emergency-select-small" onchange="this.form.submit()">
-              <option value="Very Emergency" {% if task.emergency == 'Very Emergency' %}selected{% endif %}>Very Emergency</option>
-              <option value="Emergency" {% if task.emergency == 'Emergency' %}selected{% endif %}>Emergency</option>
-              <option value="Mild" {% if task.emergency == 'Mild' %}selected{% endif %}>Mild</option>
+              <option value="Urgent" {% if task.emergency == 'Urgent' %}selected{% endif %}>Urgent</option>
+              <option value="High" {% if task.emergency == 'High' %}selected{% endif %}>High</option>
+              <option value="Normal" {% if task.emergency == 'Normal' %}selected{% endif %}>Normal</option>
             </select>
           </form>
         </td>

@@ -5,7 +5,7 @@ from app.models import Task, User
 tasks_bp = Blueprint('tasks', __name__)
 
 STATUS_ORDER = {'Pending': 0, 'Working': 1, 'Done': 2}
-EMERGENCY_ORDER = {'Very Emergency': 0, 'Emergency': 1, 'Mild': 2}
+EMERGENCY_ORDER = {'Urgent': 0, 'High': 1, 'Normal': 2}
 
 @tasks_bp.route('/')
 def view_tasks():
@@ -26,9 +26,9 @@ def add_task():
         return redirect(url_for('auth.login'))
     
     title = request.form.get('title')
-    emergency = request.form.get('emergency', 'Mild')
-    if emergency not in ['Very Emergency', 'Emergency', 'Mild']:
-        emergency = 'Mild'
+    emergency = request.form.get('emergency', 'Normal')
+    if emergency not in ['Urgent', 'High', 'Normal']:
+        emergency = 'Normal'
     if title:
         user = User.query.filter_by(username=session['user']).first()
         new_task = Task(title=title, status='Pending', emergency=emergency, user_id=user.id)
@@ -73,7 +73,7 @@ def change_emergency(task_id):
     task = Task.query.filter_by(id=task_id, user_id=user.id).first()
     if task:
         new_emergency = request.form.get('emergency')
-        if new_emergency in ['Very Emergency', 'Emergency', 'Mild']:
+        if new_emergency in ['Urgent', 'High', 'Normal']:
             task.emergency = new_emergency
             db.session.commit()
             flash('Task emergency updated.', 'success')
