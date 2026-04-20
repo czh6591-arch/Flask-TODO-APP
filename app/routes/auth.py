@@ -27,6 +27,17 @@ def logout():
     flash('You have been logged out.', 'info')
     return redirect(url_for('auth.login'))
 
+def validate_password(password):
+    if len(password) < 8:
+        return False
+    if not any(c.islower() for c in password):
+        return False
+    if not any(c.isupper() for c in password):
+        return False
+    if not any(c.isdigit() for c in password):
+        return False
+    return True
+
 @auth_bp.route('/register', methods=['GET', 'POST'])
 def register():
     from app.models import User
@@ -37,6 +48,8 @@ def register():
         # Check if user exists
         if User.query.filter_by(username=username).first():
             flash('Username already taken, choose another.', 'error')
+        elif not validate_password(password):
+            flash('Password must be at least 8 characters long and contain at least one lowercase letter, one uppercase letter, and one number.', 'error')
         else:
             user = User(username=username)
             user.set_password(password)

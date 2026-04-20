@@ -261,3 +261,69 @@ footer p {
 .profile-username:hover {
     color: #e3c623;
 }
+
+.password-requirements {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.password-requirements p {
+    margin: 0 0 10px 0;
+    font-weight: bold;
+    color: #495057;
+}
+
+.password-requirements ul {
+    margin: 0;
+    padding-left: 20px;
+    color: #6c757d;
+}
+
+.password-requirements li {
+    margin-bottom: 5px;
+}
+
+.register-box {
+    max-width: 450px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.emergency-select {
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: white;
+    cursor: pointer;
+    min-width: 120px;
+}
+
+.emergency-select-small {
+    padding: 6px 10px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: white;
+    cursor: pointer;
+    min-width: 100px;
+}
+
+.badge.emergency-very-emergency {
+    background: linear-gradient(to right, #dc3545, #ff6b6b);
+}
+
+.badge.emergency-emergency {
+    background: linear-gradient(to right, #fd7e14, #ffa94d);
+}
+
+.badge.emergency-mild {
+    background: linear-gradient(to right, #20c997, #63e6be);
+}
